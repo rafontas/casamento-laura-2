@@ -654,16 +654,58 @@ document.addEventListener('DOMContentLoaded', () => {
     container.innerHTML = items
       .map(
         (item) => `
-      <div class="gift-card" data-id="${item.id}">
+      <button type="button" class="gift-card" data-id="${item.id}">
         <span class="gift-card__icon" aria-hidden="true">${item.icon}</span>
         <h3 class="gift-card__name">${item.name}</h3>
         <p class="gift-card__desc">${item.desc}</p>
         <p class="gift-card__amount">${currencyFormatter.format(item.amount)}</p>
-      </div>
+        <span class="gift-card__cta">Presentear via Pix</span>
+      </button>
     `
       )
       .join('');
+
+    container.querySelectorAll('.gift-card').forEach((card) => {
+      const item = items.find((i) => i.id === card.dataset.id);
+      card.addEventListener('click', () => openPixModal(item));
+    });
   };
+
+  // ---- Modal de pagamento via Pix ----
+  // Cada presente pode ter seu próprio QR Code (campo `qrCode` no
+  // item). Enquanto não tiver, usa a imagem de teste abaixo.
+  const DEFAULT_PIX_QR = 'assets/images/pix/qrcode-teste.svg';
+  const pixModal = document.getElementById('pixModal');
+
+  const closePixModal = () => {
+    if (!pixModal) return;
+    pixModal.classList.remove('is-active');
+    document.body.classList.remove('no-scroll');
+    setTimeout(() => { pixModal.hidden = true; }, 300);
+  };
+
+  const openPixModal = (item) => {
+    if (!pixModal || !item) return;
+    document.getElementById('pixModalIcon').textContent = item.icon;
+    document.getElementById('pixModalTitle').textContent = item.name;
+    document.getElementById('pixModalAmount').textContent = currencyFormatter.format(item.amount);
+    const qr = document.getElementById('pixModalQr');
+    qr.src = item.qrCode || DEFAULT_PIX_QR;
+    qr.alt = `QR Code Pix — ${item.name}`;
+
+    pixModal.hidden = false;
+    document.body.classList.add('no-scroll');
+    requestAnimationFrame(() => pixModal.classList.add('is-active'));
+    document.getElementById('pixModalClose').focus();
+  };
+
+  if (pixModal) {
+    document.getElementById('pixModalClose').addEventListener('click', closePixModal);
+    pixModal.querySelector('.msg-modal__backdrop').addEventListener('click', closePixModal);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !pixModal.hidden) closePixModal();
+    });
+  }
 
   renderGiftGrid('honeymoonGifts', DEFAULT_HONEYMOON_ITEMS);
   renderGiftGrid('householdGifts', DEFAULT_HOUSEHOLD_ITEMS);

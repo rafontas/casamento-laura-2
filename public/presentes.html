@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 
@@ -73,6 +73,20 @@
     </div>
   </footer>
 
+  <!-- MODAL: PAGAMENTO VIA PIX -->
+  <div class="msg-modal pix-modal" id="pixModal" hidden>
+    <button type="button" class="msg-modal__backdrop" aria-label="Fechar"></button>
+    <div class="msg-modal__content pix-modal__content" role="dialog" aria-modal="true" aria-labelledby="pixModalTitle">
+      <button type="button" class="msg-modal__close" id="pixModalClose" aria-label="Fechar">&times;</button>
+      <span class="pix-modal__icon" id="pixModalIcon" aria-hidden="true"></span>
+      <h3 class="msg-modal__title pix-modal__title" id="pixModalTitle"></h3>
+      <p class="pix-modal__amount" id="pixModalAmount"></p>
+      <img class="pix-modal__qr" id="pixModalQr" src="" alt="QR Code para pagamento via Pix">
+      <p class="pix-modal__hint">Abra o app do seu banco, escolha <strong>Pix &rsaquo; Ler QR Code</strong> e aponte a câmera para o código acima.</p>
+      <p class="pix-modal__thanks">Muito obrigado pelo carinho! 💛</p>
+    </div>
+  </div>
+
   <!-- EASTER EGG: AVENGERS -->
   <div class="easter-egg" id="avengersOverlay" hidden>
     <button type="button" class="easter-egg__backdrop" aria-label="Fechar"></button>
@@ -101,6 +115,6 @@
     </svg>
   </button>
 
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>
