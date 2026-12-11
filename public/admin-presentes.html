@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
 
   <style>
     /* ---- Estilos específicos do painel administrativo ---- */
@@ -32,20 +32,7 @@
       color: var(--color-burgundy);
     }
 
-    .admin-panel__switch {
-      display: inline-block;
-      margin-top: 12px;
-      font-size: 0.85rem;
-      color: var(--color-text-soft);
-      text-decoration: none;
-      border-bottom: 1px solid var(--color-border);
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
 
-    .admin-panel__switch:hover {
-      color: var(--color-burgundy);
-      border-color: var(--color-burgundy);
-    }
 
     .toolbar {
       display: flex;
@@ -97,12 +84,6 @@
     .col-mensagem.is-empty { color: var(--color-text-soft); }
     .col-data { color: var(--color-text-soft); font-size: 0.82rem; white-space: nowrap; }
 
-    .admin-panel__switches {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
 
     .admin-panel__note {
       margin-top: 16px;
@@ -135,6 +116,7 @@
         <a href="musica.html" class="nav__link">Sugestão de Música</a>
         <a href="presentes.html" class="nav__link">Presentes</a>
         <a href="index.html#rsvp" class="nav__link">RSVP</a>
+        <a href="admin.html" class="nav__link is-active">Admin</a>
       </nav>
 
       <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
@@ -148,6 +130,8 @@
     <!-- PAINEL ADMINISTRATIVO -->
     <section class="admin-panel" id="adminPanel">
       <div class="container">
+        <div id="adminNav"></div>
+
         <div class="story__header">
           <p class="eyebrow">Painel interno</p>
           <h2 class="section-title">Presentes via Pix</h2>
@@ -155,10 +139,6 @@
           <p class="story__intro">
             Esta página não é a página do convidado — é só para acompanhar quem avisou que deu um presente via Pix.
           </p>
-          <div class="admin-panel__switches">
-            <a href="admin-mensagens.html" class="admin-panel__switch" data-admin-link>Ver mensagens →</a>
-            <a href="admin-musicas.html" class="admin-panel__switch" data-admin-link>Ver sugestões de música →</a>
-          </div>
         </div>
 
         <div id="content">
@@ -215,18 +195,12 @@
     </svg>
   </button>
 
+  <script src="admin.js?v=1"></script>
   <script>
     (function () {
       const content = document.getElementById('content');
-      const params = new URLSearchParams(window.location.search);
-      const senha = params.get('senha');
-
-      // Leva a senha junto ao trocar de painel, pra não precisar digitar de novo.
-      if (senha) {
-        document.querySelectorAll('[data-admin-link]').forEach((link) => {
-          link.href = link.getAttribute('href') + '?senha=' + encodeURIComponent(senha);
-        });
-      }
+      const senha = window.adminAuth.exigirLogin();
+      if (!senha) return;
 
       const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -335,11 +309,6 @@
         document.getElementById('exportBtn').addEventListener('click', () => baixarCsv(presentes));
       }
 
-      if (!senha) {
-        showState('Acesso restrito. Informe a senha na URL (?senha=...).', true);
-        return;
-      }
-
       fetch('/api/admin/presentes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -352,7 +321,7 @@
             return;
           }
           if (res.status === 401) {
-            showState('Senha incorreta.', true);
+            window.adminAuth.senhaInvalida();
             return;
           }
           if (res.status === 429) {

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=24">
 
   <style>
     /* ---- Estilos específicos do painel administrativo ---- */
@@ -32,20 +32,7 @@
       color: var(--color-burgundy);
     }
 
-    .admin-panel__switch {
-      display: inline-block;
-      margin-top: 12px;
-      font-size: 0.85rem;
-      color: var(--color-text-soft);
-      text-decoration: none;
-      border-bottom: 1px solid var(--color-border);
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
 
-    .admin-panel__switch:hover {
-      color: var(--color-burgundy);
-      border-color: var(--color-burgundy);
-    }
 
     .toolbar {
       display: flex;
@@ -116,6 +103,7 @@
         <a href="musica.html" class="nav__link">Sugestão de Música</a>
         <a href="presentes.html" class="nav__link">Presentes</a>
         <a href="index.html#rsvp" class="nav__link">RSVP</a>
+        <a href="admin.html" class="nav__link is-active">Admin</a>
       </nav>
 
       <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
@@ -129,6 +117,8 @@
     <!-- PAINEL ADMINISTRATIVO -->
     <section class="admin-panel" id="adminPanel">
       <div class="container">
+        <div id="adminNav"></div>
+
         <div class="story__header">
           <p class="eyebrow">Painel interno</p>
           <h2 class="section-title">Mensagens para os Noivos</h2>
@@ -136,8 +126,6 @@
           <p class="story__intro">
             Esta página não é a página do convidado — é só para acompanhar as mensagens deixadas para vocês.
           </p>
-          <a href="admin-musicas.html" class="admin-panel__switch" id="switchLink">Ver sugestões de música →</a>
-          <a href="admin-presentes.html" class="admin-panel__switch" id="switchPresentesLink" style="margin-left: 20px;">Ver presentes via Pix →</a>
         </div>
 
         <div id="content">
@@ -194,20 +182,12 @@
     </svg>
   </button>
 
+  <script src="admin.js?v=1"></script>
   <script>
     (function () {
       const content = document.getElementById('content');
-      const params = new URLSearchParams(window.location.search);
-      const senha = params.get('senha');
-
-      const switchLink = document.getElementById('switchLink');
-      if (switchLink && senha) {
-        switchLink.href = 'admin-musicas.html?senha=' + encodeURIComponent(senha);
-      }
-      const switchPresentesLink = document.getElementById("switchPresentesLink");
-      if (switchPresentesLink && senha) {
-        switchPresentesLink.href = "admin-presentes.html?senha=" + encodeURIComponent(senha);
-      }
+      const senha = window.adminAuth.exigirLogin();
+      if (!senha) return;
 
       function showState(message, isError) {
         content.innerHTML = `<div class="state-box${isError ? ' is-error' : ''}">${message}</div>`;
@@ -294,11 +274,6 @@
         document.getElementById('exportBtn').addEventListener('click', () => baixarCsv(mensagens));
       }
 
-      if (!senha) {
-        showState('Acesso restrito. Informe a senha na URL (?senha=...).', true);
-        return;
-      }
-
       fetch('/api/admin/mensagens', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -311,7 +286,7 @@
             return;
           }
           if (res.status === 401) {
-            showState('Senha incorreta.', true);
+            window.adminAuth.senhaInvalida();
             return;
           }
           if (res.status === 429) {

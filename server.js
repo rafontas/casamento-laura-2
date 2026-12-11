@@ -37,12 +37,10 @@ const GALLERY_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.
 // Arquivo com a senha do painel administrativo (fora do git, veja .gitignore)
 const ADMIN_CONFIG_FILE = path.join(__dirname, 'admin-config.json');
 
-// A cada IP, guarda a hora da última tentativa de validação de senha,
-// para permitir no máximo 1 tentativa a cada 10 segundos (anti-força-bruta).
+// A cada IP, guarda a hora da última senha ERRADA enviada a qualquer
+// painel, para bloquear novas tentativas por 10 segundos (anti-força-bruta).
 const ADMIN_RATE_LIMIT_MS = 10 * 1000;
-const lastAdminAttempt = new Map();
-const lastAdminAttemptMensagens = new Map();
-const lastAdminAttemptPresentes = new Map();
+const ultimaFalhaAdmin = new Map();
 
 // ---- Armazenamento simples em arquivo JSON para as sugestões de música ----
 
@@ -214,22 +212,22 @@ function getClientIp(req) {
   return req.socket && req.socket.remoteAddress;
 }
 
-// Compara duas strings em tempo constante, para evitar vazar informação
-// sobre a senha correta através do tempo de resposta.
-// Verifica o rate-limit de um IP num mapa de tentativas. Retorna null se
-// a tentativa pode seguir (e já marca o horário atual), ou o número de
-// segundos que faltam para poder tentar de novo.
-function checarRateLimit(map, ip) {
-  const agora = Date.now();
-  const ultima = map.get(ip) || 0;
-  const decorrido = agora - ultima;
+// Retorna null se o IP pode tentar a senha agora, ou quantos segundos
+// faltam para poder tentar de novo (após uma senha errada recente).
+function segundosDeBloqueio(ip) {
+  const decorrido = Date.now() - (ultimaFalhaAdmin.get(ip) || 0);
   if (decorrido < ADMIN_RATE_LIMIT_MS) {
     return Math.ceil((ADMIN_RATE_LIMIT_MS - decorrido) / 1000);
   }
-  map.set(ip, agora);
   return null;
 }
 
+function registrarFalhaAdmin(ip) {
+  ultimaFalhaAdmin.set(ip, Date.now());
+}
+
+// Compara duas strings em tempo constante, para evitar vazar informação
+// sobre a senha correta através do tempo de resposta.
 function senhasIguais(a, b) {
   const bufA = Buffer.from(String(a));
   const bufB = Buffer.from(String(b));
@@ -386,26 +384,47 @@ app.post('/api/presentes', (req, res) => {
   res.status(201).json(novo);
 });
 
-// Valida a senha do painel administrativo e, se correta, devolve a lista
-// completa de músicas (ordenada por saldo de votos). No máximo 1 tentativa
-// a cada 10 segundos por IP, para dificultar ataques de força bruta.
-app.post('/api/admin/musicas', (req, res) => {
+// Confere a senha do painel administrativo. Se estiver certa, devolve
+// true e a rota segue. Se não, já responde com o erro e devolve false.
+//
+// Anti-força-bruta: depois de uma senha ERRADA, aquele IP fica 10s sem
+// poder tentar de novo — em qualquer painel (o bloqueio é um só para
+// todos). Senha certa não conta, então dá pra navegar à vontade entre
+// os painéis pelo menu sem esbarrar no limite.
+function autenticarAdmin(req, res) {
   const ip = getClientIp(req) || 'desconhecido';
-  const espera = checarRateLimit(lastAdminAttempt, ip);
+  const espera = segundosDeBloqueio(ip);
   if (espera !== null) {
     res.set('Retry-After', String(espera));
-    return res.status(429).json({ erro: `Aguarde ${espera}s antes de tentar novamente.` });
+    res.status(429).json({ erro: `Aguarde ${espera}s antes de tentar novamente.` });
+    return false;
   }
 
   const senhaConfigurada = getAdminPassword();
   if (!senhaConfigurada) {
-    return res.status(500).json({ erro: 'Painel administrativo não configurado no servidor.' });
+    res.status(500).json({ erro: 'Painel administrativo não configurado no servidor.' });
+    return false;
   }
 
   const senhaEnviada = (req.body && req.body.senha) || '';
   if (!senhaEnviada || !senhasIguais(senhaEnviada, senhaConfigurada)) {
-    return res.status(401).json({ erro: 'Senha incorreta.' });
+    registrarFalhaAdmin(ip);
+    res.status(401).json({ erro: 'Senha incorreta.' });
+    return false;
   }
+
+  return true;
+}
+
+// Login do menu de administração (admin.html): só confere a senha.
+app.post('/api/admin/login', (req, res) => {
+  if (!autenticarAdmin(req, res)) return;
+  res.json({ ok: true });
+});
+
+// Lista completa de músicas (ordenada por saldo de votos).
+app.post('/api/admin/musicas', (req, res) => {
+  if (!autenticarAdmin(req, res)) return;
 
   const musicas = readMusicas()
     .slice()
@@ -418,27 +437,9 @@ app.post('/api/admin/musicas', (req, res) => {
   res.json(musicas);
 });
 
-// Valida a senha do painel administrativo e, se correta, devolve a lista
-// completa de mensagens deixadas para os noivos (mais recentes primeiro).
-// Mesmo limite de 1 tentativa a cada 10 segundos por IP (mapa próprio,
-// independente do painel de músicas).
+// Lista completa de mensagens deixadas para os noivos (mais recentes primeiro).
 app.post('/api/admin/mensagens', (req, res) => {
-  const ip = getClientIp(req) || 'desconhecido';
-  const espera = checarRateLimit(lastAdminAttemptMensagens, ip);
-  if (espera !== null) {
-    res.set('Retry-After', String(espera));
-    return res.status(429).json({ erro: `Aguarde ${espera}s antes de tentar novamente.` });
-  }
-
-  const senhaConfigurada = getAdminPassword();
-  if (!senhaConfigurada) {
-    return res.status(500).json({ erro: 'Painel administrativo não configurado no servidor.' });
-  }
-
-  const senhaEnviada = (req.body && req.body.senha) || '';
-  if (!senhaEnviada || !senhasIguais(senhaEnviada, senhaConfigurada)) {
-    return res.status(401).json({ erro: 'Senha incorreta.' });
-  }
+  if (!autenticarAdmin(req, res)) return;
 
   const mensagens = readMensagens()
     .slice()
@@ -446,26 +447,9 @@ app.post('/api/admin/mensagens', (req, res) => {
   res.json(mensagens);
 });
 
-// Valida a senha do painel administrativo e, se correta, devolve a lista
-// de recados de quem presenteou via Pix (mais recentes primeiro).
-// Mesmo limite de 1 tentativa a cada 10 segundos por IP (mapa próprio).
+// Recados de quem presenteou via Pix (mais recentes primeiro).
 app.post('/api/admin/presentes', (req, res) => {
-  const ip = getClientIp(req) || 'desconhecido';
-  const espera = checarRateLimit(lastAdminAttemptPresentes, ip);
-  if (espera !== null) {
-    res.set('Retry-After', String(espera));
-    return res.status(429).json({ erro: `Aguarde ${espera}s antes de tentar novamente.` });
-  }
-
-  const senhaConfigurada = getAdminPassword();
-  if (!senhaConfigurada) {
-    return res.status(500).json({ erro: 'Painel administrativo não configurado no servidor.' });
-  }
-
-  const senhaEnviada = (req.body && req.body.senha) || '';
-  if (!senhaEnviada || !senhasIguais(senhaEnviada, senhaConfigurada)) {
-    return res.status(401).json({ erro: 'Senha incorreta.' });
-  }
+  if (!autenticarAdmin(req, res)) return;
 
   const presentes = readPresentes()
     .slice()

@@ -1724,3 +1724,85 @@ body.no-scroll {
     transition: none !important;
   }
 }
+
+/* =========================================================
+   MENU DE ADMINISTRAÇÃO (admin.html e painéis admin-*.html)
+   ========================================================= */
+
+.admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: -40px 0 56px;
+  padding: 10px 14px;
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.admin-nav__brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  padding: 0 6px;
+}
+
+.admin-nav__links {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.admin-nav__link {
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  color: var(--color-text-soft);
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.admin-nav__link:hover {
+  background: var(--color-bg-card);
+  color: var(--color-text);
+}
+
+.admin-nav__link.is-active {
+  background: var(--color-burgundy);
+  color: var(--color-text-light);
+}
+
+.admin-nav__logout {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--color-text-soft);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-nav__logout:hover {
+  color: var(--color-burgundy);
+  border-color: var(--color-burgundy);
+}
+
+@media (max-width: 720px) {
+  .admin-nav {
+    margin-top: -60px;
+  }
+
+  /* Celular: "Administração" e "Sair" na 1ª linha, abas embaixo. */
+  .admin-nav__brand {
+    flex: 1;
+  }
+
+  .admin-nav__links {
+    order: 2;
+    flex-basis: 100%;
+  }
+}

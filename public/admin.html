@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administração · Laura &amp; João Vitor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css?v=24">
+
+  <style>
+    /* ---- Estilos específicos do menu de administração ---- */
+    .admin-panel {
+      padding: 100px 0;
+      background: var(--color-bg-card);
+    }
+
+    .admin-login {
+      max-width: 380px;
+      margin: 0 auto;
+      background: var(--color-bg-soft);
+      border-radius: var(--radius);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .admin-login label {
+      font-size: 0.85rem;
+      color: var(--color-text-soft);
+    }
+
+    .admin-login input {
+      width: 100%;
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--color-text);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+    }
+
+    .admin-login input:focus {
+      outline: none;
+      border-color: var(--color-burgundy);
+      background: var(--color-bg-card);
+    }
+
+    .admin-login .btn {
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .admin-login .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .admin-login__feedback {
+      min-height: 1.2em;
+      font-size: 0.85rem;
+      text-align: center;
+      color: var(--color-burgundy);
+    }
+
+    .admin-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .admin-card {
+      display: block;
+      padding: 32px 24px;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      background: var(--color-bg-soft);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .admin-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    .admin-card__icon {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .admin-card__title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .admin-card__desc {
+      font-size: 0.85rem;
+      color: var(--color-text-soft);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    /* O display: flex/grid acima venceria o atributo hidden. */
+    .admin-login[hidden],
+    .admin-cards[hidden] {
+      display: none;
+    }
+
+    .admin-card__count {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--color-accent);
+      min-height: 1.4em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER / NAV -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="index.html#inicio" class="logo" aria-label="Laura e João Vitor">
+        <span class="logo__mark">J&amp;L</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="index.html#inicio" class="nav__link">Início</a>
+        <a href="historia.html" class="nav__link">Nossa História</a>
+        <a href="galeria.html" class="nav__link">Fotos</a>
+        <a href="musica.html" class="nav__link">Sugestão de Música</a>
+        <a href="presentes.html" class="nav__link">Presentes</a>
+        <a href="index.html#rsvp" class="nav__link">RSVP</a>
+        <a href="admin.html" class="nav__link is-active">Admin</a>
+      </nav>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- MENU DE ADMINISTRAÇÃO -->
+    <section class="admin-panel" id="adminPanel">
+      <div class="container">
+        <div id="adminNav"></div>
+
+        <div class="story__header">
+          <p class="eyebrow">Painel interno</p>
+          <h2 class="section-title">Administração</h2>
+          <div class="rule" aria-hidden="true"></div>
+          <p class="story__intro" id="adminIntro">
+            Área só para os noivos. Digite a senha para acessar os painéis.
+          </p>
+        </div>
+
+        <!-- Login (aparece quando ainda não há senha na sessão) -->
+        <form class="admin-login" id="loginForm" hidden novalidate>
+          <label for="senhaInput">Senha</label>
+          <input type="password" id="senhaInput" name="senha" autocomplete="current-password" required>
+          <button type="submit" class="btn btn--primary">Entrar</button>
+          <p class="admin-login__feedback" id="loginFeedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- Cartões dos painéis (aparecem depois do login) -->
+        <div class="admin-cards" id="adminCards" hidden>
+          <a href="admin-presentes.html" class="admin-card">
+            <span class="admin-card__icon" aria-hidden="true">🎁</span>
+            <h3 class="admin-card__title">Presentes</h3>
+            <p class="admin-card__desc">Quem avisou que deu um presente via Pix, com valor e mensagem.</p>
+            <p class="admin-card__count" data-count="presentes"></p>
+          </a>
+          <a href="admin-mensagens.html" class="admin-card">
+            <span class="admin-card__icon" aria-hidden="true">💌</span>
+            <h3 class="admin-card__title">Mensagens</h3>
+            <p class="admin-card__desc">Recados deixados para os noivos na página inicial.</p>
+            <p class="admin-card__count" data-count="mensagens"></p>
+          </a>
+          <a href="admin-musicas.html" class="admin-card">
+            <span class="admin-card__icon" aria-hidden="true">🎵</span>
+            <h3 class="admin-card__title">Músicas</h3>
+            <p class="admin-card__desc">Sugestões de música dos convidados e os votos de cada uma.</p>
+            <p class="admin-card__count" data-count="musicas"></p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__social">
+        <a href="https://www.instagram.com/lauraxavis/" target="_blank" rel="noopener noreferrer" class="footer__icon" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        </a>
+        <a href="#" class="footer__icon" aria-label="E-mail">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </a>
+        <button type="button" class="footer__icon" id="avengersEgg" aria-label="Avengers" aria-pressed="false">
+          <img width="20" height="20" src="assets/images/easter-eggs/avengers.svg?v=4" alt="Avengers">
+        </button>
+      </div>
+      <p class="footer__names">Laura &amp; João Vitor · 19.06.2027</p>
+    </div>
+  </footer>
+
+  <!-- EASTER EGG: AVENGERS -->
+  <div class="easter-egg" id="avengersOverlay" hidden>
+    <button type="button" class="easter-egg__backdrop" aria-label="Fechar"></button>
+    <figure class="easter-egg__content">
+      <img
+        src="assets/images/easter-eggs/jota-mais-capitao-america.jpeg?v=4"
+        alt="João Vitor como Capitão América"
+        class="easter-egg__image"
+      >
+    </figure>
+  </div>
+  <audio id="avengersAudio" src="assets/musics/avengers_assemble_cap.mp3?v=4" preload="auto"></audio>
+
+  <!-- MÚSICA DE FUNDO -->
+  <audio id="bgMusic" src="assets/musics/maria_gadu_amor_de_indio.mp3?v=4" loop preload="auto"></audio>
+  <button type="button" class="music-toggle" id="musicToggle" aria-label="Pausar música" aria-pressed="true">
+    <svg class="music-toggle__icon music-toggle__icon--on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7"/>
+      <path d="M19 6a9 9 0 0 1 0 12"/>
+    </svg>
+    <svg class="music-toggle__icon music-toggle__icon--off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" hidden>
+      <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+      <path d="M15.5 9.5l5 5"/>
+      <path d="M20.5 9.5l-5 5"/>
+    </svg>
+  </button>
+
+  <script src="admin.js?v=1"></script>
+  <script>
+    (function () {
+      const loginForm = document.getElementById('loginForm');
+      const senhaInput = document.getElementById('senhaInput');
+      const loginFeedback = document.getElementById('loginFeedback');
+      const adminCards = document.getElementById('adminCards');
+      const adminIntro = document.getElementById('adminIntro');
+
+      // Depois do login, volta para o painel de onde a pessoa veio
+      // (?voltar=admin-musicas.html) — só aceita páginas do próprio menu.
+      const voltar = new URLSearchParams(window.location.search).get('voltar');
+      const destinoValido = window.adminAuth.PAGES.some((p) => p.href === voltar && p.href !== 'admin.html');
+
+      const postAdmin = (rota, senha) => fetch(rota, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ senha }),
+      });
+
+      const mostrarLogin = () => {
+        adminCards.hidden = true;
+        loginForm.hidden = false;
+        senhaInput.focus();
+      };
+
+      const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+      const carregarContagens = (senha) => {
+        const textos = {
+          presentes: (n) => plural(n, 'presente', 'presentes'),
+          mensagens: (n) => plural(n, 'mensagem', 'mensagens'),
+          musicas: (n) => plural(n, 'música', 'músicas'),
+        };
+        Object.keys(textos).forEach((chave) => {
+          const alvo = adminCards.querySelector(`[data-count="${chave}"]`);
+          postAdmin(`/api/admin/${chave}`, senha)
+            .then((res) => (res.ok ? res.json() : Promise.reject()))
+            .then((lista) => { alvo.textContent = textos[chave](Array.isArray(lista) ? lista.length : 0); })
+            .catch(() => { alvo.textContent = ''; });
+        });
+      };
+
+      const mostrarPainel = (senha) => {
+        loginForm.hidden = true;
+        adminCards.hidden = false;
+        adminIntro.textContent = 'Escolha o que quer acompanhar.';
+        window.adminAuth.renderNav();
+        carregarContagens(senha);
+      };
+
+      loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const senha = senhaInput.value;
+        if (!senha) {
+          loginFeedback.textContent = 'Digite a senha.';
+          return;
+        }
+
+        const botao = loginForm.querySelector('button[type="submit"]');
+        botao.disabled = true;
+        loginFeedback.textContent = '';
+
+        postAdmin('/api/admin/login', senha)
+          .then(async (res) => {
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              window.adminAuth.setSenha(senha);
+              if (destinoValido) {
+                window.location.replace(voltar);
+                return;
+              }
+              senhaInput.value = '';
+              mostrarPainel(senha);
+              return;
+            }
+            loginFeedback.textContent = data.erro || 'Não foi possível entrar agora.';
+            senhaInput.select();
+          })
+          .catch(() => {
+            loginFeedback.textContent = 'Não foi possível conectar ao servidor.';
+          })
+          .finally(() => {
+            botao.disabled = false;
+          });
+      });
+
+      const senhaGuardada = window.adminAuth.getSenha();
+      if (senhaGuardada) {
+        mostrarPainel(senhaGuardada);
+      } else {
+        mostrarLogin();
+      }
+    })();
+  </script>
+
+  <script src="script.js?v=15"></script>
+</body>
+</html>
