@@ -674,7 +674,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---- Modal de pagamento via Pix ----
   // Cada presente pode ter seu próprio QR Code (campo `qrCode` no
   // item). Sem esse campo, usa o QR Code geral (sem valor fixo).
-  const DEFAULT_PIX_QR = 'assets/images/pix/qrcode-pix.png';
+  const DEFAULT_PIX_QR = 'assets/images/pix/qrcode-pix.png?v=2';
   const pixModal = document.getElementById('pixModal');
 
   const closePixModal = () => {
