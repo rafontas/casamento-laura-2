@@ -19,6 +19,7 @@ const DATA_DIR = process.env.DATA_DIR
   : path.join(__dirname, 'data');
 const MUSIC_FILE = path.join(DATA_DIR, 'musicas.json');
 const MESSAGES_FILE = path.join(DATA_DIR, 'mensagens.json');
+const GIFTS_FILE = path.join(DATA_DIR, 'presentes.json');
 
 // Fotos da galeria (galeria.html): em produção, ficam dentro de DATA_DIR,
 // numa pasta própria, pelo mesmo motivo das músicas e mensagens — assim,
@@ -41,6 +42,7 @@ const ADMIN_CONFIG_FILE = path.join(__dirname, 'admin-config.json');
 const ADMIN_RATE_LIMIT_MS = 10 * 1000;
 const lastAdminAttempt = new Map();
 const lastAdminAttemptMensagens = new Map();
+const lastAdminAttemptPresentes = new Map();
 
 // ---- Armazenamento simples em arquivo JSON para as sugestões de música ----
 
@@ -96,6 +98,33 @@ function readMensagens() {
 function writeMensagens(mensagens) {
   ensureMessagesFile();
   fs.writeFileSync(MESSAGES_FILE, JSON.stringify(mensagens, null, 2), 'utf-8');
+}
+
+// ---- Armazenamento simples em arquivo JSON para os recados de presente ----
+// Quem presenteia via Pix (presentes.html) pode deixar o nome e uma
+// mensagem, para os noivos saberem quem deu cada presente.
+
+function readPresentes() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(GIFTS_FILE)) {
+    return [];
+  }
+  try {
+    const data = JSON.parse(fs.readFileSync(GIFTS_FILE, 'utf-8'));
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.error('Erro lendo presentes.json:', err);
+    return [];
+  }
+}
+
+function writePresentes(presentes) {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  fs.writeFileSync(GIFTS_FILE, JSON.stringify(presentes, null, 2), 'utf-8');
 }
 
 // ---- Galeria de fotos (pasta persistente DATA_DIR/galeria-fotos) ----
@@ -322,6 +351,41 @@ app.post('/api/mensagens', (req, res) => {
   res.status(201).json(novaMensagem);
 });
 
+// ---- API: recados de quem deu um presente via Pix (presentes.html) ----
+
+// Recebe nome + mensagem do convidado junto com o presente escolhido e
+// armazena em data/presentes.json. O nome é obrigatório (é o que
+// identifica quem presenteou); a mensagem é opcional.
+app.post('/api/presentes', (req, res) => {
+  const body = req.body || {};
+  const nome = (body.nome || '').toString().trim().slice(0, 80);
+  const mensagem = (body.mensagem || '').toString().trim().slice(0, 500);
+  const presenteId = (body.presenteId || '').toString().trim().slice(0, 80);
+  const presente = (body.presente || '').toString().trim().slice(0, 120);
+  const valor = Number(body.valor);
+
+  if (!nome) {
+    return res.status(400).json({ erro: 'Informe seu nome para os noivos saberem quem presenteou.' });
+  }
+  if (!presenteId || !presente) {
+    return res.status(400).json({ erro: 'Presente não informado.' });
+  }
+
+  const presentes = readPresentes();
+  const novo = {
+    id: gerarId(),
+    presenteId,
+    presente,
+    valor: Number.isFinite(valor) && valor > 0 ? valor : null,
+    nome,
+    mensagem,
+    criadoEm: new Date().toISOString(),
+  };
+  presentes.push(novo);
+  writePresentes(presentes);
+  res.status(201).json(novo);
+});
+
 // Valida a senha do painel administrativo e, se correta, devolve a lista
 // completa de músicas (ordenada por saldo de votos). No máximo 1 tentativa
 // a cada 10 segundos por IP, para dificultar ataques de força bruta.
@@ -380,6 +444,33 @@ app.post('/api/admin/mensagens', (req, res) => {
     .slice()
     .sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm));
   res.json(mensagens);
+});
+
+// Valida a senha do painel administrativo e, se correta, devolve a lista
+// de recados de quem presenteou via Pix (mais recentes primeiro).
+// Mesmo limite de 1 tentativa a cada 10 segundos por IP (mapa próprio).
+app.post('/api/admin/presentes', (req, res) => {
+  const ip = getClientIp(req) || 'desconhecido';
+  const espera = checarRateLimit(lastAdminAttemptPresentes, ip);
+  if (espera !== null) {
+    res.set('Retry-After', String(espera));
+    return res.status(429).json({ erro: `Aguarde ${espera}s antes de tentar novamente.` });
+  }
+
+  const senhaConfigurada = getAdminPassword();
+  if (!senhaConfigurada) {
+    return res.status(500).json({ erro: 'Painel administrativo não configurado no servidor.' });
+  }
+
+  const senhaEnviada = (req.body && req.body.senha) || '';
+  if (!senhaEnviada || !senhasIguais(senhaEnviada, senhaConfigurada)) {
+    return res.status(401).json({ erro: 'Senha incorreta.' });
+  }
+
+  const presentes = readPresentes()
+    .slice()
+    .sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm));
+  res.json(presentes);
 });
 
 // Rota para a raiz (opcional, pois o static já resolve)

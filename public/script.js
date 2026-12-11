@@ -676,16 +676,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // item). Sem esse campo, usa o QR Code geral (sem valor fixo).
   const DEFAULT_PIX_QR = 'assets/images/pix/qrcode-pix.png?v=2';
   const pixModal = document.getElementById('pixModal');
+  const pixForm = document.getElementById('pixForm');
+  const pixFeedback = document.getElementById('pixFeedback');
+  let pixItemAtual = null;
+  let pixHideTimer = null;
 
   const closePixModal = () => {
     if (!pixModal) return;
     pixModal.classList.remove('is-active');
     document.body.classList.remove('no-scroll');
-    setTimeout(() => { pixModal.hidden = true; }, 300);
+    pixHideTimer = setTimeout(() => { pixModal.hidden = true; }, 300);
   };
 
   const openPixModal = (item) => {
     if (!pixModal || !item) return;
+    clearTimeout(pixHideTimer);
+    pixItemAtual = item;
+    pixForm.reset();
+    pixFeedback.textContent = '';
+    pixFeedback.classList.remove('is-error');
+    pixModal.querySelector('.pix-modal__content').scrollTop = 0;
     document.getElementById('pixModalIcon').textContent = item.icon;
     document.getElementById('pixModalTitle').textContent = item.name;
     document.getElementById('pixModalAmount').textContent = currencyFormatter.format(item.amount);
@@ -704,6 +714,53 @@ document.addEventListener('DOMContentLoaded', () => {
     pixModal.querySelector('.msg-modal__backdrop').addEventListener('click', closePixModal);
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !pixModal.hidden) closePixModal();
+    });
+
+    // Envia nome + mensagem de quem presenteou para o backend
+    // (salvo em data/presentes.json).
+    pixForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const nome = document.getElementById('pixNomeInput').value.trim();
+      const mensagem = document.getElementById('pixMensagemInput').value.trim();
+
+      if (!nome) {
+        pixFeedback.textContent = 'Informe seu nome para sabermos quem presenteou.';
+        pixFeedback.classList.add('is-error');
+        document.getElementById('pixNomeInput').focus();
+        return;
+      }
+
+      const submitBtn = pixForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+
+      fetch('/api/presentes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          presenteId: pixItemAtual.id,
+          presente: pixItemAtual.name,
+          valor: pixItemAtual.amount,
+          nome,
+          mensagem,
+        }),
+      })
+        .then((res) => {
+          if (!res.ok) throw new Error('Falha ao salvar');
+          return res.json();
+        })
+        .then(() => {
+          pixFeedback.textContent = 'Recebemos! Muito obrigado pelo carinho 💛';
+          pixFeedback.classList.remove('is-error');
+          pixForm.reset();
+          setTimeout(closePixModal, 1800);
+        })
+        .catch(() => {
+          pixFeedback.textContent = 'Não foi possível enviar agora. Tente novamente.';
+          pixFeedback.classList.add('is-error');
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+        });
     });
   }
 

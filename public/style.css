@@ -775,10 +775,25 @@ button.gift-card {
   margin-bottom: 12px;
 }
 
-.pix-modal__thanks {
+/* O modal ficou mais alto com o formulário: rola por dentro em telas
+   baixas em vez de cortar o conteúdo. */
+.pix-modal__content {
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.pix-modal__form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--color-border);
+  text-align: left;
+}
+
+.pix-modal__form-title {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
+  text-align: center;
 }
 
 .gift-card__icon {

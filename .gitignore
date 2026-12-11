@@ -15,3 +15,5 @@ admin-config.json
 # pra testar com fotos reais sem precisar configurar nada.
 galeria-fotos/
 data/galeria-fotos/
+# Dados de produção (recados de quem deu presente via Pix) — mesmo motivo.
+data/presentes.json

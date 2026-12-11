@@ -142,6 +142,7 @@
             Esta página não é a página do convidado — é só para acompanhar as sugestões.
           </p>
           <a href="admin-mensagens.html" class="admin-panel__switch" id="switchLink">Ver mensagens para os noivos →</a>
+          <a href="admin-presentes.html" class="admin-panel__switch" id="switchPresentesLink" style="margin-left: 20px;">Ver presentes via Pix →</a>
         </div>
 
         <div id="content">
@@ -207,6 +208,10 @@
       const switchLink = document.getElementById('switchLink');
       if (switchLink && senha) {
         switchLink.href = 'admin-mensagens.html?senha=' + encodeURIComponent(senha);
+      }
+      const switchPresentesLink = document.getElementById("switchPresentesLink");
+      if (switchPresentesLink && senha) {
+        switchPresentesLink.href = "admin-presentes.html?senha=" + encodeURIComponent(senha);
       }
 
       function showState(message, isError) {

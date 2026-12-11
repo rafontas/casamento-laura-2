@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel · Presentes via Pix</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css?v=23">
+
+  <style>
+    /* ---- Estilos específicos do painel administrativo ---- */
+    .admin-panel {
+      padding: 100px 0;
+      background: var(--color-bg-card);
+    }
+
+    .state-box {
+      background: var(--color-bg-soft);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      color: var(--color-text-soft);
+      font-size: 0.95rem;
+    }
+
+    .state-box.is-error {
+      color: var(--color-burgundy);
+    }
+
+    .admin-panel__switch {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--color-text-soft);
+      text-decoration: none;
+      border-bottom: 1px solid var(--color-border);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .admin-panel__switch:hover {
+      color: var(--color-burgundy);
+      border-color: var(--color-burgundy);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar__count {
+      color: var(--color-text-soft);
+      font-size: 0.9rem;
+    }
+
+    .admin-panel table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--color-bg-soft);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .admin-panel thead th {
+      text-align: left;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-text-soft);
+      background: var(--color-bg-card);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .admin-panel tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.92rem;
+      vertical-align: top;
+    }
+
+    .admin-panel tbody tr:last-child td { border-bottom: none; }
+
+    .col-nome { font-weight: 600; white-space: nowrap; }
+    .col-presente { white-space: nowrap; }
+    .col-valor { white-space: nowrap; color: var(--color-accent); font-weight: 600; }
+    .col-mensagem { color: var(--color-text); white-space: pre-line; }
+    .col-mensagem.is-empty { color: var(--color-text-soft); }
+    .col-data { color: var(--color-text-soft); font-size: 0.82rem; white-space: nowrap; }
+
+    .admin-panel__switches {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .admin-panel__note {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--color-text-soft);
+    }
+
+    /* Em telas pequenas a tabela rola de lado em vez de espremer. */
+    .table-scroll { overflow-x: auto; }
+
+    @media (max-width: 720px) {
+      .col-data { display: none; }
+      .admin-panel thead th:nth-child(5) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER / NAV -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="index.html#inicio" class="logo" aria-label="Laura e João Vitor">
+        <span class="logo__mark">J&amp;L</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="index.html#inicio" class="nav__link">Início</a>
+        <a href="historia.html" class="nav__link">Nossa História</a>
+        <a href="galeria.html" class="nav__link">Fotos</a>
+        <a href="musica.html" class="nav__link">Sugestão de Música</a>
+        <a href="presentes.html" class="nav__link">Presentes</a>
+        <a href="index.html#rsvp" class="nav__link">RSVP</a>
+      </nav>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- PAINEL ADMINISTRATIVO -->
+    <section class="admin-panel" id="adminPanel">
+      <div class="container">
+        <div class="story__header">
+          <p class="eyebrow">Painel interno</p>
+          <h2 class="section-title">Presentes via Pix</h2>
+          <div class="rule" aria-hidden="true"></div>
+          <p class="story__intro">
+            Esta página não é a página do convidado — é só para acompanhar quem avisou que deu um presente via Pix.
+          </p>
+          <div class="admin-panel__switches">
+            <a href="admin-mensagens.html" class="admin-panel__switch" data-admin-link>Ver mensagens →</a>
+            <a href="admin-musicas.html" class="admin-panel__switch" data-admin-link>Ver sugestões de música →</a>
+          </div>
+        </div>
+
+        <div id="content">
+          <div class="state-box" id="stateBox">Carregando…</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__social">
+        <a href="https://www.instagram.com/lauraxavis/" target="_blank" rel="noopener noreferrer" class="footer__icon" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        </a>
+        <a href="#" class="footer__icon" aria-label="E-mail">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </a>
+        <button type="button" class="footer__icon" id="avengersEgg" aria-label="Avengers" aria-pressed="false">
+          <img width="20" height="20" src="assets/images/easter-eggs/avengers.svg?v=4" alt="Avengers">
+        </button>
+      </div>
+      <p class="footer__names">Laura &amp; João Vitor · 19.06.2027</p>
+    </div>
+  </footer>
+
+  <!-- EASTER EGG: AVENGERS -->
+  <div class="easter-egg" id="avengersOverlay" hidden>
+    <button type="button" class="easter-egg__backdrop" aria-label="Fechar"></button>
+    <figure class="easter-egg__content">
+      <img
+        src="assets/images/easter-eggs/jota-mais-capitao-america.jpeg?v=4"
+        alt="João Vitor como Capitão América"
+        class="easter-egg__image"
+      >
+    </figure>
+  </div>
+  <audio id="avengersAudio" src="assets/musics/avengers_assemble_cap.mp3?v=4" preload="auto"></audio>
+
+  <!-- MÚSICA DE FUNDO -->
+  <audio id="bgMusic" src="assets/musics/maria_gadu_amor_de_indio.mp3?v=4" loop preload="auto"></audio>
+  <button type="button" class="music-toggle" id="musicToggle" aria-label="Pausar música" aria-pressed="true">
+    <svg class="music-toggle__icon music-toggle__icon--on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7"/>
+      <path d="M19 6a9 9 0 0 1 0 12"/>
+    </svg>
+    <svg class="music-toggle__icon music-toggle__icon--off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" hidden>
+      <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+      <path d="M15.5 9.5l5 5"/>
+      <path d="M20.5 9.5l-5 5"/>
+    </svg>
+  </button>
+
+  <script>
+    (function () {
+      const content = document.getElementById('content');
+      const params = new URLSearchParams(window.location.search);
+      const senha = params.get('senha');
+
+      // Leva a senha junto ao trocar de painel, pra não precisar digitar de novo.
+      if (senha) {
+        document.querySelectorAll('[data-admin-link]').forEach((link) => {
+          link.href = link.getAttribute('href') + '?senha=' + encodeURIComponent(senha);
+        });
+      }
+
+      const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+      function showState(message, isError) {
+        content.innerHTML = `<div class="state-box${isError ? ' is-error' : ''}">${message}</div>`;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        }[ch]));
+      }
+
+      function formatarData(iso) {
+        try {
+          return new Date(iso).toLocaleString('pt-BR');
+        } catch (err) {
+          return iso;
+        }
+      }
+
+      function formatarValor(valor) {
+        return typeof valor === 'number' ? moeda.format(valor) : '—';
+      }
+
+      function paraCsv(presentes) {
+        const linhas = [['Nome', 'Presente', 'Valor', 'Mensagem', 'Criado em']];
+        presentes.forEach((p) => {
+          linhas.push([
+            p.nome || '',
+            p.presente || '',
+            typeof p.valor === 'number' ? p.valor.toFixed(2).replace('.', ',') : '',
+            p.mensagem || '',
+            p.criadoEm,
+          ]);
+        });
+        return linhas
+          .map((linha) => linha.map((campo) => `"${String(campo).replace(/"/g, '""')}"`).join(';'))
+          .join('\r\n');
+      }
+
+      function baixarCsv(presentes) {
+        const csv = '\uFEFF' + paraCsv(presentes);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'presentes-pix.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderTabela(presentes) {
+        if (!presentes.length) {
+          content.innerHTML = `
+            <div class="toolbar">
+              <span class="toolbar__count">Ninguém avisou de um presente ainda.</span>
+            </div>
+          `;
+          return;
+        }
+
+        const total = presentes.reduce((soma, p) => soma + (typeof p.valor === 'number' ? p.valor : 0), 0);
+
+        const linhas = presentes
+          .map((p) => `
+            <tr>
+              <td class="col-nome">${escapeHtml(p.nome || '—')}</td>
+              <td class="col-presente">${escapeHtml(p.presente || '—')}</td>
+              <td class="col-valor">${formatarValor(p.valor)}</td>
+              <td class="col-mensagem${p.mensagem ? '' : ' is-empty'}">${p.mensagem ? escapeHtml(p.mensagem) : '—'}</td>
+              <td class="col-data">${formatarData(p.criadoEm)}</td>
+            </tr>
+          `)
+          .join('');
+
+        content.innerHTML = `
+          <div class="toolbar">
+            <span class="toolbar__count">
+              ${presentes.length} presente${presentes.length === 1 ? '' : 's'} · total de ${moeda.format(total)}
+            </span>
+            <button type="button" class="btn btn--primary" id="exportBtn">Exportar CSV</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Presente</th>
+                  <th>Valor</th>
+                  <th>Mensagem</th>
+                  <th>Criado em</th>
+                </tr>
+              </thead>
+              <tbody>${linhas}</tbody>
+            </table>
+          </div>
+          <p class="admin-panel__note">
+            Estes são os avisos que os convidados enviaram pelo site. O total é o valor dos presentes escolhidos,
+            não o que caiu na conta — confira os Pix recebidos no extrato do banco.
+          </p>
+        `;
+
+        document.getElementById('exportBtn').addEventListener('click', () => baixarCsv(presentes));
+      }
+
+      if (!senha) {
+        showState('Acesso restrito. Informe a senha na URL (?senha=...).', true);
+        return;
+      }
+
+      fetch('/api/admin/presentes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ senha }),
+      })
+        .then(async (res) => {
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 200) {
+            renderTabela(Array.isArray(data) ? data : []);
+            return;
+          }
+          if (res.status === 401) {
+            showState('Senha incorreta.', true);
+            return;
+          }
+          if (res.status === 429) {
+            showState(data.erro || 'Muitas tentativas. Aguarde alguns segundos e recarregue a página.', true);
+            return;
+          }
+          showState(data.erro || 'Não foi possível carregar os presentes agora.', true);
+        })
+        .catch(() => {
+          showState('Não foi possível conectar ao servidor.', true);
+        });
+    })();
+  </script>
+
+  <script src="script.js?v=19"></script>
+</body>
+</html>
